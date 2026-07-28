@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HDFC Bank ESG Analytics Dashboard - FY 2025-26</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{
+    --green:#2E9E4C;
+    --green-dark:#1E7B34;
+    --green-bg:#EAF7EE;
+    --blue:#0056A4;
+    --blue-bg:#EAF2FB;
+    --gold:#C98A1C;
+    --gold-bg:#FCF2DF;
+    --purple:#7B4FCB;
+    --ink:#22303F;
+    --muted:#68788A;
+    --card:#FFFFFF;
+    --bg:#F5F8F6;
+    --up:#1E9142;
+    --down:#D64545;
+    --radius:10px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:'Poppins', Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .page{
+    width:100%;
+    display:flex; flex-direction:column;
+    padding:12px 12px 24px;
+    gap:12px;
+    max-width:560px;
+    margin:0 auto;
+  }
+
+  .header{
+    background:linear-gradient(120deg,#003876 0%,#C41230 100%);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    color:#fff;
+  }
+  .header .titleblock{display:flex; align-items:center; gap:10px;}
+  .header .leaf{font-size:26px; flex:0 0 auto;}
+  .header h1{margin:0; font-size:19px; font-weight:800; letter-spacing:.2px;}
+  .header p{margin:2px 0 0; font-size:12px; opacity:.95; font-weight:500;}
+  .header .meta{display:flex; gap:6px; font-size:11px; font-weight:600; flex-wrap:wrap; margin-top:10px;}
+  .header .meta div{background:rgba(255,255,255,0.18); border-radius:8px; padding:6px 10px;}
+
+  .scorecards{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:8px;
+  }
+  .scorecard{
+    background:var(--card); border-radius:var(--radius); padding:12px 8px;
+    box-shadow:0 1px 4px rgba(34,48,63,0.06);
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    border:1px solid #ECF1EC;
+  }
+  .scorecard .icon{
+    width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px; margin-bottom:4px;
+  }
+  .scorecard .label{font-size:9.5px; color:var(--muted); font-weight:700; letter-spacing:.2px; text-transform:uppercase; line-height:1.25;}
+  .scorecard .score{font-size:19px; font-weight:800; color:var(--ink); margin:3px 0;}
+  .scorecard .score small{font-size:10px; font-weight:600; color:var(--muted);}
+  .scorecard .rating{font-size:10px; font-weight:700; color:var(--green-dark);}
+  .scorecard .delta{font-size:9.5px; margin-top:3px; font-weight:700;}
+  .delta.up{color:var(--up);} .delta.down{color:var(--down);}
+
+  .body{display:flex; flex-direction:column; gap:12px;}
+  .col{display:flex; flex-direction:column; gap:12px;}
+
+  .panel{
+    background:var(--card); border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 1px 4px rgba(34,48,63,0.06); border:1px solid #ECF1EC;
+    display:flex; flex-direction:column;
+  }
+  .panel-header{
+    padding:10px 14px; font-weight:700; font-size:14px; letter-spacing:.2px;
+    display:flex; align-items:center; gap:6px; color:#fff;
+  }
+  .panel-header.env{background:linear-gradient(90deg,var(--green-dark),var(--green));}
+  .panel-header.soc{background:linear-gradient(90deg,#003876,var(--blue));}
+  .panel-header.gov{background:linear-gradient(90deg,#A06A0E,var(--gold));}
+  .panel-body{padding:12px 14px; display:flex; flex-direction:column; gap:12px;}
+
+  .kpirow{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .kpirow.soc3{grid-template-columns:repeat(2,1fr);}
+  .kpi{border:1px solid #EEF2EE; background:#FBFCFB; border-radius:8px; padding:8px 10px; text-align:left;}
+  .kpi .t{font-size:9.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.1px; line-height:1.25;}
+  .kpi .v{font-size:16px; font-weight:800; margin-top:3px; color:var(--ink); line-height:1.15;}
+  .kpi .v small{font-size:10px; font-weight:600; color:var(--muted);}
+  .kpi .d{font-size:9.5px; font-weight:700; margin-top:3px;}
+
+  .charts2{display:flex; flex-direction:column; gap:16px;}
+  .chart-col{display:flex; flex-direction:column;}
+  .chart-title{font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:6px; text-transform:uppercase; letter-spacing:.1px;}
+  .chart-box{position:relative; height:180px;}
+
+  .donut-box{position:relative; height:190px;}
+  .donut-box canvas{position:relative; z-index:1;}
+  .donut-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    pointer-events:none; text-align:center; z-index:2;
+  }
+  .donut-center b{font-size:16px; display:block; color:var(--ink); line-height:1.05;}
+  .donut-center span{font-size:9.5px; color:var(--muted);}
+
+  .bottom2{display:flex; flex-direction:column; gap:12px;}
+  .gauge-panel{background:var(--card); border-radius:var(--radius); border:1px solid #ECF1EC; box-shadow:0 1px 4px rgba(34,48,63,0.06); padding:14px 10px 8px; text-align:center; display:flex; flex-direction:column;}
+  .gauge-panel h3{margin:0 0 6px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;}
+  .gauge-box{position:relative; display:flex; align-items:flex-end; justify-content:center;}
+  .gauge-box .inner{position:relative; width:100%; max-width:240px; aspect-ratio:2/1;}
+  .gauge-box canvas{position:absolute; inset:0; width:100%; height:100%;}
+  .gauge-center{
+    position:absolute; left:0; right:0; bottom:-2px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    pointer-events:none;
+  }
+  .gauge-center b{font-size:24px; color:var(--ink); display:block; line-height:1;}
+  .gauge-center small{color:var(--muted); font-size:11px;}
+  .gauge-center .rate{color:var(--green-dark); font-weight:800; font-size:11px; margin-top:2px;}
+
+  .targets-panel{background:var(--card); border-radius:var(--radius); border:1px solid #ECF1EC; box-shadow:0 1px 4px rgba(34,48,63,0.06); overflow:hidden; display:flex; flex-direction:column;}
+  .targets-panel .panel-header{background:linear-gradient(90deg,#003876,var(--green-dark)); font-size:13px;}
+  .target-row{display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #F1F4F1; font-size:12px; gap:8px;}
+  .target-row:last-child{border-bottom:none;}
+  .target-row .name{color:var(--ink); font-weight:600; display:flex; align-items:center; gap:5px;}
+  .target-row .val{font-weight:800; color:var(--green-dark); white-space:nowrap;}
+
+  .sdg-strip{
+    background:var(--card); border-radius:var(--radius); border:1px solid #ECF1EC; box-shadow:0 1px 4px rgba(34,48,63,0.06);
+    padding:14px; display:flex; flex-direction:column; gap:10px;
+  }
+  .sdg-strip .title{font-size:13px; font-weight:800; color:var(--ink); line-height:1.25;}
+  .sdg-icons{display:flex; flex-wrap:wrap; gap:6px;}
+  .sdg{width:34px;height:34px;border-radius:6px; color:#fff; font-size:9px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.05; padding:1px;}
+  .sdg-strip .foot{font-size:11px; font-weight:700; color:var(--green-dark);}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header" style="padding:6px 16px;">
+    <div class="titleblock">
+      <div class="leaf">🏦</div>
+      <div>
+        <h1>HDFC Bank ESG</h1>
+        <p>Sustainability &amp; Governance Scorecard · FY 2025-26</p>
+      </div>
+    </div>
+    <div class="meta">
+      <div>NSE: HDFCBANK</div>
+      <div>Carbon Neutral Target: FY 2031-32</div>
+      <div>3,247 IGBC Green Branches</div>
+      <div>233 Sites on 100% Green Power</div>
+    </div>
+  </div>
+
+  <div class="scorecards">
+    <div class="scorecard">
+      <div class="icon" style="background:var(--green-bg);color:var(--green-dark);">⚡</div>
+      <div class="label">Renewable Energy Growth</div>
+      <div class="score">5.2<small>x</small></div>
+      <div class="rating">▲ 421% YoY</div>
+      <div class="delta up">FY25 → FY26</div>
+    </div>
+    <div class="scorecard">
+      <div class="icon" style="background:var(--blue-bg);color:var(--blue);">💰</div>
+      <div class="label">CASA Ratio</div>
+      <div class="score">34.1<small>%</small></div>
+      <div class="rating">Of Total Deposits</div>
+      <div class="delta up">Q4 FY26</div>
+    </div>
+    <div class="scorecard">
+      <div class="icon" style="background:#F1EBFB;color:var(--purple);">🏢</div>
+      <div class="label">IGBC Green Branches</div>
+      <div class="score">34<small>%</small></div>
+      <div class="rating">3,247 / 9,545</div>
+      <div class="delta up">As on Mar 2026</div>
+    </div>
+    <div class="scorecard">
+      <div class="icon" style="background:var(--gold-bg);color:var(--gold);">✅</div>
+      <div class="label">Gross NPA Ratio</div>
+      <div class="score">1.15<small>%</small></div>
+      <div class="rating">Asset Quality</div>
+      <div class="delta up">▼ Improved YoY</div>
+    </div>
+    <div class="scorecard">
+      <div class="icon" style="background:#E6F7F1;color:#0E8C6B;">₹</div>
+      <div class="label">Market Cap</div>
+      <div class="score" style="font-size:12px;">₹11.44L Cr</div>
+      <div class="rating">As on Jul 2026</div>
+      <div class="delta up">NSE / BSE</div>
+    </div>
+    <div class="scorecard">
+      <div class="icon" style="background:var(--gold-bg);color:var(--gold);">📈</div>
+      <div class="label">PAT (Standalone)</div>
+      <div class="score" style="font-size:12px;">₹74,670<small> Cr</small></div>
+      <div class="rating">FY 2025-26</div>
+      <div class="delta up">▲ 10.9% YoY</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="col">
+      <div class="panel">
+        <div class="panel-header env">🌿 Environment KPIs</div>
+        <div class="panel-body">
+          <div class="kpirow">
+            <div class="kpi"><div class="t">Renewable Energy (FY26)</div><div class="v">3.46<small>L GJ</small></div><div class="d up">▲ 421% YoY</div></div>
+            <div class="kpi"><div class="t">Scope 2 Emissions</div><div class="v">2.36<small>L tCO₂e</small></div><div class="d up">▼ 17.0% YoY</div></div>
+            <div class="kpi"><div class="t">Scope 1 Emissions</div><div class="v">91.8<small>K tCO₂e</small></div><div class="d down">▲ 17.8% YoY</div></div>
+            <div class="kpi"><div class="t">Rooftop Solar Plants</div><div class="v">25</div><div class="d up">754.39 kWp Capacity</div></div>
+          </div>
+          <div class="charts2">
+            <div class="chart-col">
+              <div class="chart-title">GHG Emissions: FY25 vs FY26 ('000 tCO₂e)</div>
+              <div class="chart-box"><canvas id="envBar"></canvas></div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-title">IGBC Green Certified Branches (of 9,545)</div>
+              <div class="donut-box">
+                <canvas id="envDonut"></canvas>
+                <div class="donut-center"><b>34%</b><span>Certified</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header gov">🏛 Governance KPIs</div>
+        <div class="panel-body">
+          <div class="kpirow">
+            <div class="kpi"><div class="t">Capital Adequacy Ratio</div><div class="v">19.7%</div><div class="d up">Basel III</div></div>
+            <div class="kpi"><div class="t">CET1 Ratio</div><div class="v">17.3%</div><div class="d up">Well Capitalised</div></div>
+            <div class="kpi"><div class="t">CSR &amp; ESG Committee</div><div class="v">Ind. Chair</div><div class="d up">Quarterly Meetings</div></div>
+            <div class="kpi"><div class="t">Net NPA Ratio</div><div class="v">0.38%</div><div class="d up">▼ Improved YoY</div></div>
+          </div>
+          <div class="charts2">
+            <div class="chart-col">
+              <div class="chart-title">FY26 Financial Performance (₹ '000 Cr)</div>
+              <div class="chart-box"><canvas id="govBar"></canvas></div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-title">Standard vs Gross NPA (Advances)</div>
+              <div class="donut-box">
+                <canvas id="govDonut"></canvas>
+                <div class="donut-center"><b>98.85%</b><span>Standard</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel">
+        <div class="panel-header soc">👥 Social &amp; Economic KPIs</div>
+        <div class="panel-body">
+          <div class="kpirow soc3">
+            <div class="kpi"><div class="t">Employees</div><div class="v">2.15<small>L</small></div><div class="d up">As on Mar 2025</div></div>
+            <div class="kpi"><div class="t">Total Deposits (FY26)</div><div class="v">₹31.05<small>L Cr</small></div><div class="d up">▲ 14.4% YoY</div></div>
+            <div class="kpi"><div class="t">Advances (FY26)</div><div class="v">₹29.60<small>L Cr</small></div><div class="d up">▲ 12.0% YoY</div></div>
+          </div>
+          <div class="kpirow soc3">
+            <div class="kpi"><div class="t">Gender Diversity Target</div><div class="v">27<small>%</small></div><div class="d up">Women Empl. by FY27</div></div>
+            <div class="kpi"><div class="t">Dividend / Share</div><div class="v">₹15.5</div><div class="d up">FY26 Total</div></div>
+            <div class="kpi"><div class="t">Branch Network</div><div class="v">9,545</div><div class="d up">21,417 ATMs</div></div>
+          </div>
+          <div class="charts2">
+            <div class="chart-col">
+              <div class="chart-title">Deposits vs Advances (₹ Lakh Cr)</div>
+              <div class="chart-box"><canvas id="socBar"></canvas></div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-title">Deposit Mix: CASA vs Term</div>
+              <div class="donut-box">
+                <canvas id="socDonut"></canvas>
+                <div class="donut-center"><b>34.1%</b><span>CASA</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom2">
+        <div class="gauge-panel">
+          <h3>IGBC Green Branch Certification</h3>
+          <div class="gauge-box">
+            <div class="inner">
+              <canvas id="gauge"></canvas>
+              <div class="gauge-center"><b>34</b><small>/100</small><div class="rate">Steady Progress</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="targets-panel">
+          <div class="panel-header">ESG Goals — Progress</div>
+          <div class="target-row"><span class="name">🌍 Carbon Neutrality Target</span><span class="val">FY 2031-32</span></div>
+          <div class="target-row"><span class="name">⚡ Renewable Energy Growth</span><span class="val">▲ 421%</span></div>
+          <div class="target-row"><span class="name">🏢 IGBC Green Branches</span><span class="val">3,247✓</span></div>
+          <div class="target-row"><span class="name">👩‍💼 Gender Diversity (FY27)</span><span class="val">27%</span></div>
+          <div class="target-row"><span class="name">💰 CASA Ratio</span><span class="val">34.1%</span></div>
+          <div class="target-row"><span class="name">🛡 Capital Adequacy Ratio</span><span class="val">19.7%✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdg-strip">
+    <div class="title">Our Contribution to the SDGs</div>
+    <div class="sdg-icons">
+      <div class="sdg" style="background:#E5243B;">1</div>
+      <div class="sdg" style="background:#C5192D;">4</div>
+      <div class="sdg" style="background:#FF3A21;">5</div>
+      <div class="sdg" style="background:#A21942;">8</div>
+      <div class="sdg" style="background:#FD6925;">9</div>
+      <div class="sdg" style="background:#DD1367;">10</div>
+      <div class="sdg" style="background:#FD9D24;color:#5c3d00;">11</div>
+      <div class="sdg" style="background:#BF8B2E;">12</div>
+      <div class="sdg" style="background:#3F7E44;">13</div>
+      <div class="sdg" style="background:#19486A;">17</div>
+    </div>
+    <div class="foot">Sustainable Finance • Financial Inclusion • Responsible Banking</div>
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.font.family = "'Poppins', Arial, sans-serif";
+const green = '#1E7B34', navy = '#003876', gold = '#C98A1C', grey = '#C7D0D8', maroon = '#C41230';
+
+function donutLabeled(id, labels, data, colors, suffix){
+  new Chart(document.getElementById(id), {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:2, borderColor:'#fff' }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'66%',
+      plugins:{
+        legend:{ position:'right', labels:{ boxWidth:6, font:{ size:7 }, padding:4 } },
+        datalabels:{
+          color:'#fff',
+          font:{ size:8, weight:'700' },
+          formatter:(value)=> value + (suffix || ''),
+          textStrokeColor:'rgba(0,0,0,0.35)',
+          textStrokeWidth:2
+        }
+      }
+    },
+    plugins:[ChartDataLabels]
+  });
+}
+
+new Chart(document.getElementById('envBar'), {
+  type:'bar',
+  data:{
+    labels:['Scope 1 (Direct)','Scope 2 (Energy)'],
+    datasets:[
+      { label:'FY25', data:[78.0,284.9], backgroundColor:grey, borderRadius:4, maxBarThickness:26 },
+      { label:'FY26', data:[91.8,236.5], backgroundColor:maroon, borderRadius:4, maxBarThickness:26 }
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ boxWidth:6, font:{ size:6.5 } } }, tooltip:{ callbacks:{ label: c => c.raw + 'K tCO₂e' } },
+      datalabels:{ anchor:'end', align:'right', color:'#22303F', font:{ size:6.5, weight:'700' }, formatter:v=>v } },
+    scales:{ x:{ ticks:{ font:{ size:6.5 } }, grid:{ color:'#EEF2EE' } }, y:{ ticks:{ font:{ size:6.5 } }, grid:{ display:false } } }
+  },
+  plugins:[ChartDataLabels]
+});
+
+donutLabeled('envDonut', ['IGBC Certified','Other Branches'], [3247,6298], [green, grey], '');
+
+new Chart(document.getElementById('govBar'), {
+  type:'bar',
+  data:{
+    labels:['Net Revenue','PAT (Standalone)','PAT (Consol.)'],
+    datasets:[{ data:[1912.2,746.7,760.3], backgroundColor:gold, borderRadius:4, maxBarThickness:28 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => '₹' + c.raw.toLocaleString() + 'K Cr' } },
+      datalabels:{ anchor:'end', align:'top', color:'#22303F', font:{ size:6.5, weight:'700' }, formatter:v=>'₹'+v+'K Cr' } },
+    scales:{ y:{ ticks:{ font:{ size:6.5 } }, grid:{ color:'#EEF2EE' } }, x:{ ticks:{ font:{ size:6.5 } }, grid:{ display:false } } }
+  },
+  plugins:[ChartDataLabels]
+});
+
+donutLabeled('govDonut', ['Standard','Gross NPA'], [98.85,1.15], [green, maroon], '%');
+
+new Chart(document.getElementById('socBar'), {
+  type:'bar',
+  data:{
+    labels:['FY 2024-25','FY 2025-26'],
+    datasets:[
+      { label:'Deposits', data:[27.15,31.05], backgroundColor:navy, borderRadius:4, maxBarThickness:26 },
+      { label:'Advances', data:[26.43,29.60], backgroundColor:gold, borderRadius:4, maxBarThickness:26 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ boxWidth:6, font:{ size:6.5 } } }, tooltip:{ callbacks:{ label: c => '₹' + c.raw + 'L Cr' } } },
+    scales:{ y:{ ticks:{ callback:v => v+'L', font:{ size:6.5 } }, grid:{ color:'#EEF2EE' } }, x:{ ticks:{ font:{ size:6.5 } }, grid:{ display:false } } }
+  }
+});
+
+donutLabeled('socDonut', ['CASA','Term Deposits'], [34.1,65.9], [navy, grey], '%');
+
+new Chart(document.getElementById('gauge'), {
+  type:'doughnut',
+  data:{
+    datasets:[{
+      data:[34,66],
+      backgroundColor:[green,'#E7ECEF'],
+      borderWidth:0,
+      circumference:180,
+      rotation:270
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'72%',
+    plugins:{ legend:{ display:false }, tooltip:{ enabled:false } }
+  }
+});
+</script>
+</body>
+</html>
